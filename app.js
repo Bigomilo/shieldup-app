@@ -25,7 +25,7 @@ const S = {
   saved: store.get('sonsGardes', {}),
   token: store.get('ghToken', ''),
   rushs: { rushs: [] }, upload: { busy: false, msg: '' }, playing: null, loadingSound: null,
-  coque: store.get('coque', 'Ball Void'), rtype: store.get('rtype', 'Pack opening'),
+  coque: 'Auto', rtype: 'Auto',
   loading: true, error: null
 };
 
@@ -197,6 +197,18 @@ async function findPreview(s) {
   store.set('previews', previews);
   return previews[key];
 }
+function aiPrompt(s) {
+  return `Vidéo verticale 9:16, 8 secondes, style TikTok streetwear français, esthétique Y2K, lumière naturelle, caméra à la main.
+Scène : ${s.idea}
+Produit : une coque de téléphone Shieldup (marque française), bien visible, nette, gros plans sur l'impression de la coque.
+Rythme : coupes et mouvements de caméra calés sur un beat à environ ${s.bpm || 120} BPM, temps fort / drop vers la 3e seconde.
+Pas de texte à l'écran, pas de logo d'une autre marque, pas de musique.`;
+}
+async function copyPrompt(i) {
+  try { await navigator.clipboard.writeText(aiPrompt(S.sons.sons[i])); toast('Prompt copié : colle-le dans Google Flow'); }
+  catch (e) { toast('Copie impossible'); return; }
+  setTimeout(() => window.open('https://labs.google/fx/tools/flow', '_blank'), 600);
+}
 function prefetchPreviews() { (S.sons.sons || []).forEach((s, i) => setTimeout(() => findPreview(s), i * 150)); }
 function stopSound() { player.pause(); S.playing = null; S.loadingSound = null; if (S.view === 'sons') render(); }
 async function toggleSound(i) {
@@ -350,7 +362,7 @@ function viewSons() {
   ${list.length ? list.map((s, n) => `<div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
     <div class="row"><span style="font-family:Staatliches,sans-serif;font-size:28px;line-height:1;width:28px;color:var(--mut)">${n + 1}</span>
     <div class="col" style="gap:2px"><span class="t">${esc(s.title)}</span><span class="s" style="font-size:13px">${esc(s.artist)}</span></div><span class="pill st-a_valider">${esc(s.trend)}</span></div>
-    <div style="font-size:13px;line-height:1.45;color:#D4D4D4"><span style="color:var(--mut)">Idée Shieldup · </span>${esc(s.idea)}</div>
+    <div style="font-size:13px;line-height:1.45;color:#D4D4D4"><span style="color:var(--mut)">Idée Shieldup · </span>${esc(s.idea)} <button class="s" style="text-decoration:underline;color:var(--tx);font-size:13px" data-ai="${s.i}">Générer en vidéo IA</button></div>
     <div class="row" style="gap:8px"><button class="btn ${S.playing === s.i ? 'pri' : 'sec'}" style="flex:1" data-play="${s.i}" aria-label="Écouter l’extrait">${S.playing === s.i ? icon.pause + 'Pause' : S.loadingSound === s.i ? 'Chargement…' : icon.play + 'Écouter'}</button>
     <button class="btn sec" style="flex:1" data-tt="${s.i}">${icon.ext}TikTok</button>
     <button class="btn ${S.saved[s.title] ? 'pri' : 'sec'} ico" data-save="${esc(s.title)}" aria-label="Garder ce son" aria-pressed="${S.saved[s.title] ? 'true' : 'false'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div></div>`).join('') : '<div class="empty-box">Aucun son ici pour l\u2019instant.</div>'}
@@ -360,16 +372,16 @@ function viewSons() {
 
 function viewMontage() {
   const withMedia = S.plan.posts.filter((p) => p.media && p.status !== 'refuse').sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  const coques = ['Ball Void', 'Houdi', 'Light night', 'Multiverse Rose', 'Urban wall', 'Yvnnis', 'Grey Streetwear', 'Accessoires', 'Plusieurs', 'Autre'];
-  const types = ['Pack opening', 'Lieu public', 'Fit check', 'Produit', 'Coulisses', 'Autre'];
+  const coques = ['Auto', 'Ball Void', 'Houdi', 'Light night', 'Multiverse Rose', 'Urban wall', 'Yvnnis', 'Grey Streetwear', 'Accessoires', 'Plusieurs', 'Autre'];
+  const types = ['Auto', 'Pack opening', 'Lieu public', 'Fit check', 'Produit', 'Coulisses', 'Autre'];
   const recent = (S.rushs.rushs || []).slice(-6).reverse();
   return `<div class="col" style="gap:2px"><span class="over">Rushs et montages</span><h1>Rushs</h1></div>
   <section id="upcard" class="card stack" style="padding:14px;border-color:#3A3A3A">
   <span class="t">Envoyer des photos et vidéos</span>
-  <span class="s">Photos et vidéos de moins de 70 Mo (filme en 1080p). Claude les récupère pour faire les montages.</span>
+  <span class="s">Laisse « Auto » : Claude reconnaît la coque (d'après shieldup.fr) et le type de vidéo. Max 70 Mo par fichier (filme en 1080p).</span>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-  <label class="s">Coque<select id="coque" class="sel">${coques.map((c) => `<option ${c === S.coque ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
-  <label class="s">Type<select id="rtype" class="sel">${types.map((c) => `<option ${c === S.rtype ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
+  <label class="s">Coque<select id="coque" class="sel">${coques.map((c) => `<option value="${c}" ${c === S.coque ? 'selected' : ''}>${c === 'Auto' ? 'Auto (Claude reconnaît)' : c}</option>`).join('')}</select></label>
+  <label class="s">Type<select id="rtype" class="sel">${types.map((c) => `<option value="${c}" ${c === S.rtype ? 'selected' : ''}>${c === 'Auto' ? 'Auto (Claude reconnaît)' : c}</option>`).join('')}</select></label></div>
   <input id="rnote" type="text" placeholder="Note (facultatif) : son voulu, idée…">
   <label class="btn pri" style="width:100%;${S.upload.busy ? 'opacity:.5;pointer-events:none' : ''}">${icon.share}${S.upload.busy ? 'Envoi en cours…' : 'Choisir des photos / vidéos'}<input id="rfiles" type="file" accept="video/*,image/*" multiple hidden></label>
   ${S.upload.msg ? `<span class="s" style="color:var(--tx)">${esc(S.upload.msg)}</span>` : ''}
@@ -419,7 +431,7 @@ function openSettings() {
 /* ---------- événements ---------- */
 const byId = (id) => S.plan.posts.find((x) => x.id === id);
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-act],[data-open],[data-day],[data-pick],[data-filter],[data-sf],[data-save],[data-tt],[data-play],nav button');
+  const el = e.target.closest('[data-act],[data-open],[data-day],[data-pick],[data-filter],[data-sf],[data-save],[data-tt],[data-play],[data-ai],nav button');
   if (!el) { if (e.target === $sheet) $sheet.classList.remove('open'); return; }
   if (el.matches('nav button')) { if (el.dataset.v !== 'sons' && S.playing !== null) stopSound(); else if (el.dataset.v === 'sons') setTimeout(prefetchPreviews, 300); S.view = el.dataset.v; store.set('view', S.view); window.scrollTo(0, 0); render(); return; }
   const act = el.dataset.act;
@@ -451,14 +463,15 @@ document.addEventListener('click', (e) => {
   if (el.dataset.pick) { S.day = el.dataset.pick; render(); return; }
   if (el.dataset.filter) { S.filter = el.dataset.filter; render(); return; }
   if (el.dataset.sf) { S.sonsFilter = el.dataset.sf; render(); return; }
+  if (el.dataset.ai !== undefined) { copyPrompt(Number(el.dataset.ai)); return; }
   if (el.dataset.play !== undefined) { toggleSound(Number(el.dataset.play)); return; }
   if (el.dataset.tt !== undefined) { stopSound(); openTikTok(S.sons.sons[Number(el.dataset.tt)]); return; }
   if (el.dataset.save) { const k = el.dataset.save; S.saved[k] = !S.saved[k]; if (!S.saved[k]) delete S.saved[k]; store.set('sonsGardes', S.saved); render(); }
 });
 document.addEventListener('change', (e) => {
   if (e.target.id === 'rfiles' && e.target.files.length) uploadRushs(e.target.files);
-  if (e.target.id === 'coque') { S.coque = e.target.value; store.set('coque', S.coque); }
-  if (e.target.id === 'rtype') { S.rtype = e.target.value; store.set('rtype', S.rtype); }
+  if (e.target.id === 'coque') { S.coque = e.target.value; }
+  if (e.target.id === 'rtype') { S.rtype = e.target.value; }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $sheet.classList.remove('open'); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !S.loading && !S.upload.busy && S.playing === null) loadAll(); });

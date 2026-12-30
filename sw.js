@@ -1,5 +1,5 @@
 /* Cache de l'interface pour un démarrage rapide ; les données restent toujours fraîches. */
-const CACHE = 'shieldup-v3';
+const CACHE = 'shieldup-v4';
 const SHELL = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'fonts/staatliches.woff2'];
 
 self.addEventListener('install', (e) => {
