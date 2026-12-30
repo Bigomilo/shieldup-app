@@ -1,0 +1,83 @@
+{
+  "semaine": "2027-01-04",
+  "posts": [
+    {
+      "id": "ex-01",
+      "date": "2027-01-04",
+      "time": "12:00",
+      "type": "story",
+      "title": "Exemple — Livraison offerte dès 20 €",
+      "caption": "",
+      "hashtags": "",
+      "sound": null,
+      "media": null,
+      "thumb": "thumbs/eventail.jpg",
+      "status": "a_valider"
+    },
+    {
+      "id": "ex-02",
+      "date": "2027-01-04",
+      "time": "18:30",
+      "type": "reel",
+      "title": "Exemple — Ball Void, pack opening émotion",
+      "caption": "Le meilleur moment de la commande, c'est l'ouverture 📦\n\nDis-nous en commentaire laquelle tu prends 👇\n\nToute la collection sur shieldup.fr (lien en bio)",
+      "hashtags": "#coqueiphone #coquestreetwear #packopening #unboxing #streetwear #y2k #shieldup",
+      "sound": { "title": "Flower in a Hurricane", "artist": "Justice", "from": "drop à 6 s" },
+      "media": null,
+      "thumb": "thumbs/ballvoid.jpg",
+      "status": "a_valider"
+    },
+    {
+      "id": "ex-03",
+      "date": "2027-01-04",
+      "time": "19:00",
+      "type": "tiktok",
+      "title": "Exemple — Ball Void, pack opening émotion",
+      "caption": "pov : ton pack Shieldup arrive 📦 laquelle tu prends ?",
+      "hashtags": "#coqueiphone #packopening #unboxing #coquestreetwear #shieldup",
+      "sound": { "title": "Flower in a Hurricane", "artist": "Justice", "from": "drop à 6 s" },
+      "media": null,
+      "thumb": "thumbs/ballvoid.jpg",
+      "status": "a_valider"
+    },
+    {
+      "id": "ex-04",
+      "date": "2027-01-05",
+      "time": "18:30",
+      "type": "reel",
+      "title": "Exemple — Yvnnis, fit check dehors",
+      "caption": "Fit check du jour, coque comprise.",
+      "hashtags": "#fitcheck #streetwear #coqueiphone #shieldup",
+      "sound": { "title": "Chaussures roses", "artist": "TeddyBear", "from": "début" },
+      "media": null,
+      "thumb": "thumbs/yvnnis.jpg",
+      "status": "a_valider"
+    },
+    {
+      "id": "ex-05",
+      "date": "2027-01-05",
+      "time": "19:00",
+      "type": "tiktok",
+      "title": "Exemple — Yvnnis, fit check dehors",
+      "caption": "fit check avec la bonne coque",
+      "hashtags": "#fitcheck #streetwear #shieldup",
+      "sound": { "title": "Chaussures roses", "artist": "TeddyBear", "from": "début" },
+      "media": null,
+      "thumb": "thumbs/yvnnis.jpg",
+      "status": "a_valider"
+    },
+    {
+      "id": "ex-06",
+      "date": "2027-01-06",
+      "time": "18:30",
+      "type": "reel",
+      "title": "Exemple — Houdi, ouverture du coffret",
+      "caption": "Houdi, en vrai.",
+      "hashtags": "#coqueiphone #shieldup",
+      "sound": { "title": "Babydoll", "artist": "Jamie Miller", "from": "refrain" },
+      "media": null,
+      "thumb": "thumbs/houdi.jpg",
+      "status": "a_valider"
+    }
+  ]
+}
