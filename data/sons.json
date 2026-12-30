@@ -1,13 +1,29 @@
 {
-  "maj": "2026-12-20",
+  "maj": "2026-12-30",
+  "categories": ["Top France", "Rap FR", "Phonk · Funk", "Streetwear · Y2K", "Nostalgie FR"],
   "sons": [
-    { "title": "Flower in a Hurricane", "artist": "Justice, Tame Impala, SZA", "cat": "Top France", "trend": "N°1 France", "idea": "Pack opening au ralenti, la coque apparaît pile sur le drop." },
+    { "title": "Flower in a Hurricane", "artist": "Justice, Tame Impala, SZA", "cat": "Top France", "trend": "N°1 France", "music_id": "7693697225445246977", "idea": "Pack opening au ralenti, la coque apparaît pile sur le drop." },
     { "title": "Chaussures roses", "artist": "TeddyBear", "cat": "Top France", "trend": "N°2 France", "idea": "Fit check avec la coque rose collage, plan sur les pieds puis sur le tel." },
-    { "title": "School (KAYTRANADA Remix)", "artist": "Madonna, KAYTRANADA", "cat": "Streetwear · Y2K", "trend": "N°6 France", "idea": "Look Y2K complet, coupes sur chaque temps, finir sur la coque en main." },
     { "title": "Babydoll", "artist": "Jamie Miller, Antonio Cipriano", "cat": "Top France", "trend": "Top 10", "idea": "Soft launch : on ne voit qu'un coin de la coque, révélation sur le refrain." },
+    { "title": "Tchiki", "artist": "Aya Nakamura", "cat": "Top France", "trend": "Monte en décembre", "idea": "Préparation de commande en plans rapides, un plan par temps." },
+
+    { "title": "Dedans", "artist": "L2B", "cat": "Rap FR", "trend": "Monte fort", "idea": "Coulisses : préparation d'une commande en plans courts, finir sur le colis fermé." },
+    { "title": "Argent sale", "artist": "La Rvfleuze", "cat": "Rap FR", "trend": "Trend rap FR", "idea": "Plan fixe sur la coque, coupes sèches sur chaque punchline." },
+    { "title": "Jet Lag", "artist": "Tiakola", "cat": "Rap FR", "trend": "Buzz TikTok", "idea": "« Le matin je prends l'avion » : la coque en voyage, gare ou aéroport." },
+    { "title": "Cuenta", "artist": "Ronisia, Meryl, Shay", "cat": "Rap FR", "trend": "Viral France", "idea": "Unboxing entre potes, chacun choisit sa coque." },
+    { "title": "LE COMMUN DES MORTELS", "artist": "Laylow, Snuggle", "cat": "Rap FR", "trend": "Viral France", "idea": "Ambiance de nuit, néons, la coque Light night en gros plan." },
+
+    { "title": "MONTAGEM SAFADINHA", "artist": "DJ Orbital", "cat": "Phonk · Funk", "trend": "Nouveau, très joué", "idea": "Edit rapide : flash et zoom sur chaque coque de la collection." },
+    { "title": "JINGLE MEOWS", "artist": "SLAVYAN13, airdays, DJ Chansey", "cat": "Phonk · Funk", "trend": "Son de Noël phonk", "idea": "Edit de fin d'année : les coques qui défilent sur les basses." },
+    { "title": "Murder In My Mind", "artist": "Kordhell", "cat": "Phonk · Funk", "trend": "Classique des edits", "idea": "Test de chute au ralenti : le tel tombe, la coque encaisse." },
+    { "title": "INVOCADO", "artist": "CHAXZER, DJ FKU", "cat": "Phonk · Funk", "trend": "Edits du moment", "idea": "Transformation : coque basique → coque Shieldup sur le drop." },
+
+    { "title": "School (KAYTRANADA Remix)", "artist": "Madonna, KAYTRANADA", "cat": "Streetwear · Y2K", "trend": "N°6 France", "idea": "Look Y2K complet, coupes sur chaque temps, finir sur la coque en main." },
     { "title": "Long Way 2 Go", "artist": "Cassie", "cat": "Streetwear · Y2K", "trend": "Son 2006", "idea": "Transitions de tenues 2000s, la coque change à chaque look." },
     { "title": "Trunks", "artist": "A$AP Rocky", "cat": "Streetwear · Y2K", "trend": "Street style", "idea": "Walk en ville au ralenti, tel en main, la coque bien visible." },
     { "title": "Just A Girl", "artist": "No Doubt", "cat": "Streetwear · Y2K", "trend": "Nostalgie", "idea": "Avant / après : coque basique vs coque Shieldup, en mode années 2000." },
-    { "title": "Nouméa", "artist": "Jok'air, Linema", "cat": "Top France", "trend": "Top 15", "idea": "Ambiance chill : la coque posée sur une table de café, lumière douce." }
+
+    { "title": "Les Mots bleus", "artist": "Christophe", "cat": "Nostalgie FR", "trend": "Monte en décembre", "idea": "Récap de l'année Shieldup : souvenirs, premières commandes, avant / après." },
+    { "title": "Mise au point", "artist": "Jakie Quartz", "cat": "Nostalgie FR", "trend": "Monte en décembre", "idea": "Mise au point sur la coque : flou → net pile sur le refrain." }
   ]
 }

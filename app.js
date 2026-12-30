@@ -24,6 +24,8 @@ const S = {
   sons: { sons: [] }, config: {},
   saved: store.get('sonsGardes', {}),
   token: store.get('ghToken', ''),
+  rushs: { rushs: [] }, upload: { busy: false, msg: '' },
+  coque: store.get('coque', 'Ball Void'), rtype: store.get('rtype', 'Pack opening'),
   loading: true, error: null
 };
 
@@ -84,12 +86,13 @@ async function loadPlan() {
 async function loadAll() {
   S.loading = true; render();
   try {
-    const [plan, sons, config] = await Promise.all([
+    const [plan, sons, config, rushs] = await Promise.all([
       loadPlan(),
       fetch('data/sons.json?t=' + Date.now()).then((r) => r.json()),
-      fetch('data/config.json?t=' + Date.now()).then((r) => r.json()).catch(() => ({}))
+      fetch('data/config.json?t=' + Date.now()).then((r) => r.json()).catch(() => ({})),
+      fetch('data/rushs.json?t=' + Date.now()).then((r) => r.json()).catch(() => ({ rushs: [] }))
     ]);
-    S.plan = plan; S.sons = sons; S.config = config; S.error = null;
+    S.plan = plan; S.sons = sons; S.config = config; S.rushs = rushs; S.error = null;
     if (!S.weekStart) {
       const t = todayStr();
       const hasThisWeek = plan.posts.some((p) => mondayOf(p.date) === mondayOf(t));
@@ -147,6 +150,53 @@ async function shareToTikTok(p) {
   } catch (e) { if (e && e.name === 'AbortError') return; }
   window.open(p.media, '_blank');
   toast('Enregistre la vidéo puis ouvre TikTok');
+}
+
+function openTikTok(s) {
+  const q = encodeURIComponent(s.title + ' ' + s.artist.split(',')[0]);
+  const app = s.music_id ? `snssdk1233://music/detail/${s.music_id}` : `snssdk1233://search?keyword=${q}`;
+  const web = s.music_id ? `https://www.tiktok.com/music/son-${s.music_id}` : `https://www.tiktok.com/search?q=${q}`;
+  let left = false;
+  const onHide = () => { if (document.hidden) left = true; };
+  document.addEventListener('visibilitychange', onHide);
+  window.location.href = app;
+  setTimeout(() => { document.removeEventListener('visibilitychange', onHide); if (!left && !document.hidden) window.location.href = web; }, 2500);
+}
+
+const readB64 = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
+async function ghPut(path, b64, message, sha) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, { method: 'PUT', headers: ghHeaders(), body: JSON.stringify({ message, content: b64, branch: BRANCH, ...(sha ? { sha } : {}) }) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+async function uploadRushs(files) {
+  if (!S.token) { toast('Ajoute ta clé GitHub dans Réglages pour envoyer'); openSettings(); return; }
+  const coque = S.coque, type = S.rtype, note = (document.getElementById('rnote') || {}).value || '';
+  const day = todayStr(); const added = []; const list = [...files];
+  S.upload = { busy: true, msg: '' }; render();
+  for (let i = 0; i < list.length; i++) {
+    const f = list[i];
+    if (f.size > 70e6) { S.upload.msg = `${f.name} : trop lourd (${Math.round(f.size / 1e6)} Mo, max 70 Mo)`; render(); continue; }
+    S.upload.msg = `Envoi ${i + 1} / ${list.length} : ${f.name} (${Math.round(f.size / 1e6) || 1} Mo)…`; render();
+    try {
+      const safe = f.name.replace(/[^\w.-]+/g, '_');
+      const path = `rushs/${day}/${Date.now()}-${safe}`;
+      await ghPut(path, await readB64(f), `Rush : ${coque} · ${type}`);
+      added.push({ path, name: f.name, coque, type, note, date: day, taille_mo: Math.round(f.size / 1e5) / 10 });
+    } catch (e) { S.upload.msg = `Échec pour ${f.name} (${e.message})`; render(); }
+  }
+  if (added.length) {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/contents/data/rushs.json?ref=${BRANCH}&t=${Date.now()}`, { headers: ghHeaders() });
+      const j = r.ok ? await r.json() : null;
+      const data = j ? JSON.parse(b64decode(j.content)) : { rushs: [] };
+      data.rushs.push(...added);
+      await ghPut('data/rushs.json', b64encode(JSON.stringify(data, null, 2) + '\n'), `Rushs ajoutés : ${added.length}`, j && j.sha);
+      S.rushs = data;
+    } catch (e) { /* les fichiers sont envoyés, la liste se mettra à jour plus tard */ }
+  }
+  S.upload = { busy: false, msg: added.length ? `${added.length} fichier(s) envoyé(s). Dis à Claude qu'ils sont là.` : S.upload.msg };
+  render();
 }
 
 /* ---------- rendus ---------- */
@@ -241,7 +291,7 @@ function viewPlan() {
 const legend = () => `<div class="row" style="flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut)">${[['var(--blue)', 'Programmé (auto)'], ['var(--yel)', 'À poster par toi'], ['var(--tx)', 'À valider'], ['var(--grn)', 'Publié']].map(([c, l]) => `<span class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:4px;background:${c}"></span>${l}</span>`).join('')}</div>`;
 
 function viewSons() {
-  const cats = ['Tout', 'Top France', 'Streetwear · Y2K', 'Gardés'];
+  const cats = ['Tout', ...(S.sons.categories || ['Top France', 'Streetwear · Y2K']), 'Gardés'];
   const list = (S.sons.sons || []).map((s, i) => ({ ...s, i })).filter((s) => S.sonsFilter === 'Tout' || (S.sonsFilter === 'Gardés' ? S.saved[s.title] : s.cat === S.sonsFilter));
   return `<div class="col" style="gap:2px"><span class="over">Mis à jour le ${esc(S.sons.maj ? fmtShort(S.sons.maj) : '—')}</span><h1>Sons de la semaine</h1></div>
   <div class="chips">${cats.map((c) => `<button class="chip ${S.sonsFilter === c ? 'on' : ''}" data-sf="${esc(c)}">${esc(c)}</button>`).join('')}</div>
@@ -249,7 +299,7 @@ function viewSons() {
     <div class="row"><span style="font-family:Staatliches,sans-serif;font-size:28px;line-height:1;width:28px;color:var(--mut)">${n + 1}</span>
     <div class="col" style="gap:2px"><span class="t">${esc(s.title)}</span><span class="s" style="font-size:13px">${esc(s.artist)}</span></div><span class="pill st-a_valider">${esc(s.trend)}</span></div>
     <div style="font-size:13px;line-height:1.45;color:#D4D4D4"><span style="color:var(--mut)">Idée Shieldup · </span>${esc(s.idea)}</div>
-    <div class="row" style="gap:8px"><a class="btn pri" style="flex:1" href="https://www.tiktok.com/search?q=${encodeURIComponent(s.title + ' ' + s.artist.split(',')[0])}" target="_blank" rel="noopener">${icon.ext}Ouvrir dans TikTok</a>
+    <div class="row" style="gap:8px"><button class="btn pri" style="flex:1" data-tt="${s.i}">${icon.ext}Ouvrir dans TikTok</button>
     <button class="btn ${S.saved[s.title] ? 'pri' : 'sec'} ico" data-save="${esc(s.title)}" aria-label="Garder ce son" aria-pressed="${S.saved[s.title] ? 'true' : 'false'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div></div>`).join('') : '<div class="empty-box">Aucun son ici pour l\u2019instant.</div>'}
   <div class="empty-box"><b>Utiliser un son</b><br>Fais un enregistrement d'écran de la page du son (20 s) et envoie-le à Claude avec tes rushs : le montage sera calé dessus.</div>
   <span class="s">Compte pro : vérifie qu'un son apparaît bien dans l'appli avant de filmer.</span>`;
@@ -257,7 +307,22 @@ function viewSons() {
 
 function viewMontage() {
   const withMedia = S.plan.posts.filter((p) => p.media && p.status !== 'refuse').sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  return `<div class="col" style="gap:2px"><span class="over">Montages prêts</span><h1>Montage</h1></div>
+  const coques = ['Ball Void', 'Houdi', 'Light night', 'Multiverse Rose', 'Urban wall', 'Yvnnis', 'Grey Streetwear', 'Accessoires', 'Plusieurs', 'Autre'];
+  const types = ['Pack opening', 'Lieu public', 'Fit check', 'Produit', 'Coulisses', 'Autre'];
+  const recent = (S.rushs.rushs || []).slice(-6).reverse();
+  return `<div class="col" style="gap:2px"><span class="over">Rushs et montages</span><h1>Montage</h1></div>
+  <section class="card stack" style="padding:14px">
+  <span class="t">Envoyer des rushs</span>
+  <span class="s">Photos et vidéos de moins de 70 Mo (filme en 1080p). Claude les récupère pour faire les montages.</span>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+  <label class="s">Coque<select id="coque" class="sel">${coques.map((c) => `<option ${c === S.coque ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+  <label class="s">Type<select id="rtype" class="sel">${types.map((c) => `<option ${c === S.rtype ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
+  <input id="rnote" type="text" placeholder="Note (facultatif) : son voulu, idée…">
+  <label class="btn pri" style="width:100%;${S.upload.busy ? 'opacity:.5;pointer-events:none' : ''}">${icon.share}${S.upload.busy ? 'Envoi en cours…' : 'Choisir des photos / vidéos'}<input id="rfiles" type="file" accept="video/*,image/*" multiple hidden></label>
+  ${S.upload.msg ? `<span class="s" style="color:var(--tx)">${esc(S.upload.msg)}</span>` : ''}
+  ${recent.length ? `<div class="stack" style="gap:6px"><span class="k">Derniers envois</span>${recent.map((r) => `<span class="s">${esc(fmtShort(r.date))} · ${esc(r.coque)} · ${esc(r.type)} · ${esc(r.name)}${r.traite ? ' · monté' : ''}</span>`).join('')}</div>` : ''}
+  </section>
+  <h2>Montages prêts</h2>
   ${withMedia.length ? withMedia.map((p) => postCard(p, { withDate: true })).join('') : '<div class="empty-box">Aucun montage pour l\u2019instant. Envoie tes rushs et tes sons à Claude : les vidéos montées apparaîtront ici.</div>'}
   <div class="empty-box"><b>Éditeur complet : V2</b><br>Timeline, découpe, vitesse, détourage, keyframes, textes, transitions… arrivent dans la prochaine version. En attendant, tu peux demander une retouche à Claude ou importer la vidéo dans CapCut.</div>`;
 }
@@ -301,7 +366,7 @@ function openSettings() {
 /* ---------- événements ---------- */
 const byId = (id) => S.plan.posts.find((x) => x.id === id);
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-act],[data-open],[data-day],[data-pick],[data-filter],[data-sf],[data-save],nav button');
+  const el = e.target.closest('[data-act],[data-open],[data-day],[data-pick],[data-filter],[data-sf],[data-save],[data-tt],nav button');
   if (!el) { if (e.target === $sheet) $sheet.classList.remove('open'); return; }
   if (el.matches('nav button')) { S.view = el.dataset.v; store.set('view', S.view); window.scrollTo(0, 0); render(); return; }
   const act = el.dataset.act;
@@ -332,10 +397,16 @@ document.addEventListener('click', (e) => {
   if (el.dataset.pick) { S.day = el.dataset.pick; render(); return; }
   if (el.dataset.filter) { S.filter = el.dataset.filter; render(); return; }
   if (el.dataset.sf) { S.sonsFilter = el.dataset.sf; render(); return; }
+  if (el.dataset.tt !== undefined) { openTikTok(S.sons.sons[Number(el.dataset.tt)]); return; }
   if (el.dataset.save) { const k = el.dataset.save; S.saved[k] = !S.saved[k]; if (!S.saved[k]) delete S.saved[k]; store.set('sonsGardes', S.saved); render(); }
 });
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'rfiles' && e.target.files.length) uploadRushs(e.target.files);
+  if (e.target.id === 'coque') { S.coque = e.target.value; store.set('coque', S.coque); }
+  if (e.target.id === 'rtype') { S.rtype = e.target.value; store.set('rtype', S.rtype); }
+});
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $sheet.classList.remove('open'); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !S.loading) loadAll(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !S.loading && !S.upload.busy) loadAll(); });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 loadAll();

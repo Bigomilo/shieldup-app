@@ -6,12 +6,12 @@
       "date": "2027-01-04",
       "time": "12:00",
       "type": "story",
-      "title": "Exemple — Livraison offerte dès 20 €",
+      "title": "Livraison offerte dès 20 €",
       "caption": "",
       "hashtags": "",
       "sound": null,
-      "media": null,
-      "thumb": "thumbs/eventail.jpg",
+      "media": "media/story-livraison.jpg",
+      "thumb": "thumbs/story-livraison.jpg",
       "status": "a_valider"
     },
     {
@@ -19,12 +19,16 @@
       "date": "2027-01-04",
       "time": "18:30",
       "type": "reel",
-      "title": "Exemple — Ball Void, pack opening émotion",
+      "title": "Ball Void — pack opening",
       "caption": "Le meilleur moment de la commande, c'est l'ouverture 📦\n\nDis-nous en commentaire laquelle tu prends 👇\n\nToute la collection sur shieldup.fr (lien en bio)",
       "hashtags": "#coqueiphone #coquestreetwear #packopening #unboxing #streetwear #y2k #shieldup",
-      "sound": { "title": "Flower in a Hurricane", "artist": "Justice", "from": "drop à 6 s" },
-      "media": null,
-      "thumb": "thumbs/ballvoid.jpg",
+      "sound": {
+        "title": "Flower in a Hurricane",
+        "artist": "Justice",
+        "from": "drop à 3,4 s"
+      },
+      "media": "media/ballvoid-pack-opening.mp4",
+      "thumb": "thumbs/ballvoid-pack-opening.jpg",
       "status": "a_valider"
     },
     {
@@ -32,12 +36,16 @@
       "date": "2027-01-04",
       "time": "19:00",
       "type": "tiktok",
-      "title": "Exemple — Ball Void, pack opening émotion",
+      "title": "Ball Void — pack opening",
       "caption": "pov : ton pack Shieldup arrive 📦 laquelle tu prends ?",
       "hashtags": "#coqueiphone #packopening #unboxing #coquestreetwear #shieldup",
-      "sound": { "title": "Flower in a Hurricane", "artist": "Justice", "from": "drop à 6 s" },
-      "media": null,
-      "thumb": "thumbs/ballvoid.jpg",
+      "sound": {
+        "title": "Flower in a Hurricane",
+        "artist": "Justice",
+        "from": "drop à 3,4 s"
+      },
+      "media": "media/ballvoid-pack-opening.mp4",
+      "thumb": "thumbs/ballvoid-pack-opening.jpg",
       "status": "a_valider"
     },
     {
@@ -45,12 +53,16 @@
       "date": "2027-01-05",
       "time": "18:30",
       "type": "reel",
-      "title": "Exemple — Yvnnis, fit check dehors",
+      "title": "Yvnnis — fit check",
       "caption": "Fit check du jour, coque comprise.",
       "hashtags": "#fitcheck #streetwear #coqueiphone #shieldup",
-      "sound": { "title": "Chaussures roses", "artist": "TeddyBear", "from": "début" },
-      "media": null,
-      "thumb": "thumbs/yvnnis.jpg",
+      "sound": {
+        "title": "Chaussures roses",
+        "artist": "TeddyBear",
+        "from": "début"
+      },
+      "media": "media/yvnnis-fit-check.mp4",
+      "thumb": "thumbs/yvnnis-fit-check.jpg",
       "status": "a_valider"
     },
     {
@@ -58,12 +70,16 @@
       "date": "2027-01-05",
       "time": "19:00",
       "type": "tiktok",
-      "title": "Exemple — Yvnnis, fit check dehors",
+      "title": "Yvnnis — fit check",
       "caption": "fit check avec la bonne coque",
       "hashtags": "#fitcheck #streetwear #shieldup",
-      "sound": { "title": "Chaussures roses", "artist": "TeddyBear", "from": "début" },
-      "media": null,
-      "thumb": "thumbs/yvnnis.jpg",
+      "sound": {
+        "title": "Chaussures roses",
+        "artist": "TeddyBear",
+        "from": "début"
+      },
+      "media": "media/yvnnis-fit-check.mp4",
+      "thumb": "thumbs/yvnnis-fit-check.jpg",
       "status": "a_valider"
     },
     {
@@ -71,12 +87,33 @@
       "date": "2027-01-06",
       "time": "18:30",
       "type": "reel",
-      "title": "Exemple — Houdi, ouverture du coffret",
+      "title": "Houdi — le coffret",
       "caption": "Houdi, en vrai.",
       "hashtags": "#coqueiphone #shieldup",
-      "sound": { "title": "Babydoll", "artist": "Jamie Miller", "from": "refrain" },
-      "media": null,
-      "thumb": "thumbs/houdi.jpg",
+      "sound": {
+        "title": "Babydoll",
+        "artist": "Jamie Miller",
+        "from": "refrain"
+      },
+      "media": "media/houdi-coffret.mp4",
+      "thumb": "thumbs/houdi-coffret.jpg",
+      "status": "a_valider"
+    },
+    {
+      "id": "ex-07",
+      "date": "2027-01-06",
+      "time": "19:00",
+      "type": "tiktok",
+      "title": "Houdi — le coffret",
+      "caption": "le coffret Houdi en vrai 💜",
+      "hashtags": "#houdi #coqueiphone #unboxing #shieldup",
+      "sound": {
+        "title": "Babydoll",
+        "artist": "Jamie Miller",
+        "from": "refrain"
+      },
+      "media": "media/houdi-coffret.mp4",
+      "thumb": "thumbs/houdi-coffret.jpg",
       "status": "a_valider"
     }
   ]
