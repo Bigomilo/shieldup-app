@@ -24,7 +24,7 @@ const S = {
   sons: { sons: [] }, config: {},
   saved: store.get('sonsGardes', {}),
   token: store.get('ghToken', ''),
-  rushs: { rushs: [] }, upload: { busy: false, msg: '' },
+  rushs: { rushs: [] }, upload: { busy: false, msg: '' }, playing: null, loadingSound: null,
   coque: store.get('coque', 'Ball Void'), rtype: store.get('rtype', 'Pack opening'),
   loading: true, error: null
 };
@@ -67,6 +67,9 @@ const icon = {
   ext: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v7H3V3h7"/></svg>',
   music: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
   gear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  play: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  pause: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>',
+  plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   share: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></svg>'
 };
 
@@ -93,6 +96,7 @@ async function loadAll() {
       fetch('data/rushs.json?t=' + Date.now()).then((r) => r.json()).catch(() => ({ rushs: [] }))
     ]);
     S.plan = plan; S.sons = sons; S.config = config; S.rushs = rushs; S.error = null;
+    if (S.view === 'sons') setTimeout(prefetchPreviews, 300);
     if (!S.weekStart) {
       const t = todayStr();
       const hasThisWeek = plan.posts.some((p) => mondayOf(p.date) === mondayOf(t));
@@ -163,6 +167,54 @@ function openTikTok(s) {
   setTimeout(() => { document.removeEventListener('visibilitychange', onHide); if (!left && !document.hidden) window.location.href = web; }, 2500);
 }
 
+/* ---------- écoute des sons (extraits 30 s via la recherche iTunes, gratuite) ---------- */
+const SILENT = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAABhgC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjU0AAAAAAAAAAAAAAAAJAAAAAAAAAAAAYYoRBqpAAAAAAAAAAAAAAAAAAAA//sQZAAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+const player = new Audio(); player.preload = 'none';
+const previews = store.get('previews', {});
+const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+function itunes(term) {
+  return new Promise((res) => {
+    const cb = 'it' + Date.now() + Math.floor(Math.random() * 1e6);
+    const sc = document.createElement('script');
+    const done = (v) => { clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } sc.remove(); res(v); };
+    const t = setTimeout(() => done(null), 8000);
+    window[cb] = (j) => done(j); sc.onerror = () => done(null);
+    sc.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=8&country=fr&callback=${cb}`;
+    document.head.appendChild(sc);
+  });
+}
+async function findPreview(s) {
+  if (s.preview) return s.preview;
+  const key = s.title + '|' + s.artist;
+  if (previews[key] !== undefined) return previews[key];
+  const artist = s.artist.split(/,|&| x | feat/i)[0];
+  const j = await itunes(s.itunes || `${s.title} ${artist}`);
+  if (!j) return null; // réseau : on ne mémorise pas
+  const r = (j.results || []).filter((x) => x.previewUrl);
+  const t = norm(s.title).split(' ')[0], a = norm(artist).split(' ')[0];
+  const best = r.find((x) => norm(x.trackName).includes(t) && norm(x.artistName).includes(a)) || r.find((x) => norm(x.trackName).includes(t)) || null;
+  previews[key] = best ? best.previewUrl : '';
+  store.set('previews', previews);
+  return previews[key];
+}
+function prefetchPreviews() { (S.sons.sons || []).forEach((s, i) => setTimeout(() => findPreview(s), i * 150)); }
+function stopSound() { player.pause(); S.playing = null; S.loadingSound = null; if (S.view === 'sons') render(); }
+async function toggleSound(i) {
+  if (S.playing === i || S.loadingSound === i) { stopSound(); return; }
+  const s = S.sons.sons[i];
+  const known = previews[s.title + '|' + s.artist];
+  // iPhone : il faut lancer la lecture pendant le toucher, d'où ce son muet si l'URL n'est pas encore connue
+  if (s.preview || known) { player.src = s.preview || known; player.play().catch(() => {}); S.playing = i; render(); return; }
+  player.src = SILENT; player.play().catch(() => {});
+  S.loadingSound = i; S.playing = null; render();
+  const url = await findPreview(s);
+  if (S.loadingSound !== i) return;
+  S.loadingSound = null;
+  if (!url) { render(); toast('Extrait introuvable pour ce son : ouvre-le dans TikTok'); return; }
+  player.src = url; player.play().then(() => { S.playing = i; render(); }).catch(() => { render(); toast('Touche encore ▶ pour lancer l\u2019extrait'); });
+}
+player.addEventListener('ended', () => { S.playing = null; if (S.view === 'sons') render(); });
+
 const readB64 = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
 async function ghPut(path, b64, message, sha) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, { method: 'PUT', headers: ghHeaders(), body: JSON.stringify({ message, content: b64, branch: BRANCH, ...(sha ? { sha } : {}) }) });
@@ -224,7 +276,7 @@ function viewToday() {
   const keyWarn = keyWarning();
   return `
   <div class="head"><div class="col" style="gap:2px"><span class="over">${esc(fmtLong(t))}</span><h1>Aujourd'hui</h1></div>
-  <button class="btn sec ico" data-act="settings" aria-label="Réglages">${icon.gear}</button></div>
+  <div class="row" style="gap:8px"><button class="btn pri" style="height:44px;padding:0 14px" data-act="upload">${icon.plus}Rushs</button><button class="btn sec ico" data-act="settings" aria-label="Réglages">${icon.gear}</button></div></div>
   ${todays.length ? `<div class="row" style="gap:10px"><div style="flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden"><div style="height:6px;width:${pct}%;background:var(--tx)"></div></div><span class="s" style="white-space:nowrap">${done} / ${todays.length} faits</span></div>` : ''}
   ${keyWarn}
   ${!S.token ? `<div class="empty-box">Mode lecture : pour valider et marquer tes posts, ajoute ta clé GitHub dans <button class="btn sec" style="height:32px;padding:0 10px;margin-left:4px" data-act="settings">Réglages</button></div>` : ''}
@@ -299,10 +351,11 @@ function viewSons() {
     <div class="row"><span style="font-family:Staatliches,sans-serif;font-size:28px;line-height:1;width:28px;color:var(--mut)">${n + 1}</span>
     <div class="col" style="gap:2px"><span class="t">${esc(s.title)}</span><span class="s" style="font-size:13px">${esc(s.artist)}</span></div><span class="pill st-a_valider">${esc(s.trend)}</span></div>
     <div style="font-size:13px;line-height:1.45;color:#D4D4D4"><span style="color:var(--mut)">Idée Shieldup · </span>${esc(s.idea)}</div>
-    <div class="row" style="gap:8px"><button class="btn pri" style="flex:1" data-tt="${s.i}">${icon.ext}Ouvrir dans TikTok</button>
+    <div class="row" style="gap:8px"><button class="btn ${S.playing === s.i ? 'pri' : 'sec'}" style="flex:1" data-play="${s.i}" aria-label="Écouter l’extrait">${S.playing === s.i ? icon.pause + 'Pause' : S.loadingSound === s.i ? 'Chargement…' : icon.play + 'Écouter'}</button>
+    <button class="btn sec" style="flex:1" data-tt="${s.i}">${icon.ext}TikTok</button>
     <button class="btn ${S.saved[s.title] ? 'pri' : 'sec'} ico" data-save="${esc(s.title)}" aria-label="Garder ce son" aria-pressed="${S.saved[s.title] ? 'true' : 'false'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div></div>`).join('') : '<div class="empty-box">Aucun son ici pour l\u2019instant.</div>'}
   <div class="empty-box"><b>Utiliser un son</b><br>Fais un enregistrement d'écran de la page du son (20 s) et envoie-le à Claude avec tes rushs : le montage sera calé dessus.</div>
-  <span class="s">Compte pro : vérifie qu'un son apparaît bien dans l'appli avant de filmer.</span>`;
+  <span class="s">L'extrait (30 s) vient d'Apple Music, juste pour écouter. Compte pro : vérifie que le son est dispo dans TikTok avant de filmer.</span>`;
 }
 
 function viewMontage() {
@@ -310,9 +363,9 @@ function viewMontage() {
   const coques = ['Ball Void', 'Houdi', 'Light night', 'Multiverse Rose', 'Urban wall', 'Yvnnis', 'Grey Streetwear', 'Accessoires', 'Plusieurs', 'Autre'];
   const types = ['Pack opening', 'Lieu public', 'Fit check', 'Produit', 'Coulisses', 'Autre'];
   const recent = (S.rushs.rushs || []).slice(-6).reverse();
-  return `<div class="col" style="gap:2px"><span class="over">Rushs et montages</span><h1>Montage</h1></div>
-  <section class="card stack" style="padding:14px">
-  <span class="t">Envoyer des rushs</span>
+  return `<div class="col" style="gap:2px"><span class="over">Rushs et montages</span><h1>Rushs</h1></div>
+  <section id="upcard" class="card stack" style="padding:14px;border-color:#3A3A3A">
+  <span class="t">Envoyer des photos et vidéos</span>
   <span class="s">Photos et vidéos de moins de 70 Mo (filme en 1080p). Claude les récupère pour faire les montages.</span>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
   <label class="s">Coque<select id="coque" class="sel">${coques.map((c) => `<option ${c === S.coque ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
@@ -366,9 +419,9 @@ function openSettings() {
 /* ---------- événements ---------- */
 const byId = (id) => S.plan.posts.find((x) => x.id === id);
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-act],[data-open],[data-day],[data-pick],[data-filter],[data-sf],[data-save],[data-tt],nav button');
+  const el = e.target.closest('[data-act],[data-open],[data-day],[data-pick],[data-filter],[data-sf],[data-save],[data-tt],[data-play],nav button');
   if (!el) { if (e.target === $sheet) $sheet.classList.remove('open'); return; }
-  if (el.matches('nav button')) { S.view = el.dataset.v; store.set('view', S.view); window.scrollTo(0, 0); render(); return; }
+  if (el.matches('nav button')) { if (el.dataset.v !== 'sons' && S.playing !== null) stopSound(); else if (el.dataset.v === 'sons') setTimeout(prefetchPreviews, 300); S.view = el.dataset.v; store.set('view', S.view); window.scrollTo(0, 0); render(); return; }
   const act = el.dataset.act;
   if (act) {
     e.stopPropagation();
@@ -381,6 +434,7 @@ document.addEventListener('click', (e) => {
       case 'copy': copyCaption(p); break;
       case 'tiktok': shareToTikTok(p); break;
       case 'settings': openSettings(); break;
+      case 'upload': S.view = 'montage'; store.set('view', S.view); window.scrollTo(0, 0); render(); setTimeout(() => { const f = document.getElementById('upcard'); if (f) f.scrollIntoView({ block: 'start' }); }, 50); break;
       case 'close': close(); break;
       case 'reload': close(); loadAll(); break;
       case 'tok-save': S.token = document.getElementById('tok').value.trim(); store.set('ghToken', S.token); close(); toast(S.token ? 'Clé enregistrée' : 'Clé effacée'); loadAll(); break;
@@ -397,7 +451,8 @@ document.addEventListener('click', (e) => {
   if (el.dataset.pick) { S.day = el.dataset.pick; render(); return; }
   if (el.dataset.filter) { S.filter = el.dataset.filter; render(); return; }
   if (el.dataset.sf) { S.sonsFilter = el.dataset.sf; render(); return; }
-  if (el.dataset.tt !== undefined) { openTikTok(S.sons.sons[Number(el.dataset.tt)]); return; }
+  if (el.dataset.play !== undefined) { toggleSound(Number(el.dataset.play)); return; }
+  if (el.dataset.tt !== undefined) { stopSound(); openTikTok(S.sons.sons[Number(el.dataset.tt)]); return; }
   if (el.dataset.save) { const k = el.dataset.save; S.saved[k] = !S.saved[k]; if (!S.saved[k]) delete S.saved[k]; store.set('sonsGardes', S.saved); render(); }
 });
 document.addEventListener('change', (e) => {
@@ -406,7 +461,7 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'rtype') { S.rtype = e.target.value; store.set('rtype', S.rtype); }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $sheet.classList.remove('open'); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !S.loading && !S.upload.busy) loadAll(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !S.loading && !S.upload.busy && S.playing === null) loadAll(); });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 loadAll();
